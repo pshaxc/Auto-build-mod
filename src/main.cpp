@@ -1,5 +1,10 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
+#include <Geode/binding/LevelEditorLayer.hpp>
+#include <Geode/binding/FLAlertLayer.hpp>
+#include <Geode/binding/ButtonSprite.hpp>
+#include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <Geode/binding/GameObject.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <string>
@@ -7,7 +12,7 @@
 
 using namespace geode::prelude;
 
-class AutoModPopup : public geode::Popup<> {
+class AutoModPopup : public geode::Popup {
 protected:
     geode::TextInput* m_bpmInput = nullptr;
     geode::TextInput* m_beatsInput = nullptr;
@@ -20,7 +25,9 @@ protected:
         "Theme: Cyber"
     };
 
-    bool setup() override {
+    bool init() override {
+        if (!Popup::init(340.f, 250.f)) return false;
+
         this->setTitle("Auto Layout & Deco");
         auto winSize = m_mainLayer->getContentSize();
 
@@ -136,14 +143,13 @@ protected:
         float bpm = numFromString<float>(m_bpmInput->getString()).unwrapOr(128.f);
         if (bpm <= 10.f) bpm = 128.f;
 
-        // Define RGB colors based on selected theme
-        int r1 = 0, g1 = 255, b1 = 255; // Primary pulse color (Neon Cyan)
-        int r2 = 255, g2 = 0, b2 = 200; // Secondary accent color (Neon Magenta)
+        int r1 = 0, g1 = 255, b1 = 255;
+        int r2 = 255, g2 = 0, b2 = 200;
 
-        if (m_themeIndex == 1) { // Sunset
+        if (m_themeIndex == 1) {
             r1 = 255; g1 = 120; b1 = 0;
             r2 = 255; g2 = 30;  b2 = 80;
-        } else if (m_themeIndex == 2) { // Cyber
+        } else if (m_themeIndex == 2) {
             r1 = 50;  g1 = 255; b1 = 100;
             r2 = 0;   g2 = 150; b2 = 255;
         }
@@ -151,7 +157,6 @@ protected:
         std::string decoString = "";
         float maxX = 300.f;
 
-        // Scan every existing object in the editor
         for (auto obj : CCArrayExt<GameObject*>(editorLayer->m_objects)) {
             if (!obj) continue;
 
@@ -160,25 +165,20 @@ protected:
             if (x > maxX) maxX = x;
 
             if (obj->m_objectID == 1) {
-                // Layer 1: Inner block core detail on Z-Layer 1, Color Channel 1
                 decoString += fmt::format("1,211,2,{},3,{},21,1,24,1;", x, y);
-                // Layer 2: Top glow highlight on Z-Layer 3, Color Channel 2
                 decoString += fmt::format("1,503,2,{},3,{},21,2,24,3;", x, y + 12.f);
             } 
             else if (obj->m_objectID == 8) {
-                // Add glowing outline spike overlay on Color Channel 2
                 decoString += fmt::format("1,218,2,{},3,{},21,2,24,3;", x, y);
             }
         }
 
-        // Place beat-synced Pulse Triggers (ID 1006) along the top of the level
         float unitsPerBeat = 311.58f * (60.0f / bpm);
         float holdTime = (60.0f / bpm) * 0.15f;
         float fadeOutTime = (60.0f / bpm) * 0.65f;
 
         int beatIndex = 0;
         for (float pulseX = 300.f; pulseX <= maxX; pulseX += unitsPerBeat) {
-            // Alternate pulsing Color Channel 1 and Color Channel 2 every beat
             if (beatIndex % 2 == 0) {
                 decoString += fmt::format(
                     "1,1006,2,{},3,380,7,{},8,{},9,{},45,0.02,46,{},47,{},51,1;",
@@ -204,7 +204,7 @@ protected:
 public:
     static AutoModPopup* create() {
         auto ret = new AutoModPopup();
-        if (ret && ret->initAnchored(340.f, 250.f)) {
+        if (ret && ret->init()) {
             ret->autorelease();
             return ret;
         }
@@ -213,7 +213,6 @@ public:
     }
 };
 
-// Hook EditorUI to add our menu button to the top-right bar
 class $modify(MyEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
         if (!EditorUI::init(editorLayer)) return false;
