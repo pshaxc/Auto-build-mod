@@ -1,15 +1,15 @@
 {
-	"geode": "{{ geode }}",
+	"geode": "6.1.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
 		"mac": "2.2091",
 		"ios": "2.2091"
 	},
-	"id": "{{ id }}",
-	"name": "{{ name }}",
-	"version": "{{ version }}",
-	"developer": "{{ developer }}",
+	"id": "gdplayer123672.autobuildmod",
+	"name": "auto build mod",
+	"version": "1.0.0",
+	"developer": "gdplayer123672",
 	"description": "{{ description }}",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
